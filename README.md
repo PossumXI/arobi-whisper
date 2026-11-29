@@ -102,6 +102,17 @@ node bridge/whisper-agent-bus.mjs seal <RECIPIENT_X25519_PUB_HEX> packet.json > 
 node bridge/whisper-agent-bus.mjs open <RECIPIENT_X25519_PRIV_HEX> envelope.json
 ```
 
+To prove it across shells and operating systems rather than in one shell, run:
+
+```bash
+scripts/cross-shell-handoff.sh
+```
+
+It seals under the calling shell, then opens the same envelope under Windows
+PowerShell and inside a Linux container (`node:22-bookworm-slim`), asserts the
+payload survives both, and confirms a one-character tampered envelope is refused
+before decryption. Legs whose runner is unavailable are skipped and reported.
+
 ---
 
 ## Running Tests Locally
