@@ -405,9 +405,7 @@ func SendMessage(
 
 	sent := sentUgnot()
 	var serviceFee int64
-	if sender.Credits > 0 {
-		sender.Credits--
-	} else {
+	if sender.Credits == 0 {
 		if sent < overageFeeUgnot {
 			panic("message credits exhausted: subscribe to Pro or attach at least " +
 				strconv.FormatInt(overageFeeUgnot, 10) + denom + " overage fee")
@@ -419,6 +417,9 @@ func SendMessage(
 	if tip < recipient.MinTipUgnot {
 		panic("recipient requires minimum tip of " + strconv.FormatInt(recipient.MinTipUgnot, 10) + denom +
 			"; got " + strconv.FormatInt(tip, 10) + denom + " after service fee")
+	}
+	if sender.Credits > 0 {
+		sender.Credits--
 	}
 
 	msgID := messageCount + 1
@@ -504,14 +505,13 @@ func SendEscrowMessage(
 	}
 
 	amount := sentUgnot()
+	var serviceFee int64
 	escrowAmount := amount
-	if sender.Credits > 0 {
-		sender.Credits--
-	} else if overageFeeUgnot > 0 {
+	if sender.Credits == 0 && overageFeeUgnot > 0 {
 		if amount < MinEscrowUgnot+overageFeeUgnot {
 			panic("out of credits: escrow send must cover overage fee (" + strconv.FormatInt(overageFeeUgnot, 10) + denom + ") plus min escrow")
 		}
-		settleServiceFee(cur, overageFeeUgnot)
+		serviceFee = overageFeeUgnot
 		escrowAmount = amount - overageFeeUgnot
 	}
 	if escrowAmount < MinEscrowUgnot {
@@ -519,6 +519,12 @@ func SendEscrowMessage(
 	}
 	if escrowAmount < recipient.MinTipUgnot {
 		panic("escrow amount below recipient min tip")
+	}
+
+	if sender.Credits > 0 {
+		sender.Credits--
+	} else if serviceFee > 0 {
+		settleServiceFee(cur, serviceFee)
 	}
 
 	msgID := messageCount + 1
