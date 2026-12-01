@@ -23,10 +23,10 @@ export const GNOSH_PEER_KINDS = Object.freeze([
   'peer_halt',
 ]);
 
-/** Generate a random 32-byte HTLC preimage and its SHA-256 hashLockHex for escrow settlement. */
+/** Generate a random 32-byte HTLC preimage hex string and its SHA-256 hashLockHex (matching Gno pw.ComputeHashLock). */
 export function createTaskHashLock() {
   const preimageHex = crypto.randomBytes(32).toString('hex');
-  const hashLockHex = crypto.createHash('sha256').update(Buffer.from(preimageHex, 'hex')).digest('hex');
+  const hashLockHex = crypto.createHash('sha256').update(preimageHex, 'utf8').digest('hex');
   return { preimageHex, hashLockHex };
 }
 

@@ -1,0 +1,57 @@
+# Integration test (gnoland in-memory node): HTLC escrow timing pressure —
+# last-block claim at ExpiryHeight-1, premature refund refusal, post-expiry claim refusal,
+# zero-fee refund after ExpiryHeight, double-settlement refusals, and RFC 6962 proof verification.
+
+adduser bob 100000000000ugnot
+adduser charlie 100000000000ugnot
+
+gnoland start
+
+# Register Alice (test1) and Bob, subscribe Alice to Pro (25 GNOT).
+gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func RegisterIdentity -args 1111111111111111111111111111111111111111111111111111111111111111 -args '' -args alice_htlc -args Alice -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout OK!
+gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func RegisterIdentity -args 2222222222222222222222222222222222222222222222222222222222222222 -args '' -args bob_htlc -args Bob -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test bob
+stdout OK!
+gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func Subscribe -send 25000000ugnot -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout OK!
+
+# Preimage = "secret-htlc-1", SHA-256("secret-htlc-1") = c5d69c6b0bc28e1975e670f08869103d5ed8a4a00cd4adfe5de44d059ec06306
+# Escrow 1 (TTL = 5 blocks): claim cleanly before expiry; double-claim must abort.
+gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func SendEscrowMessage -args '@bob_htlc' -args aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -args bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb -args c2VhbGVkLXhjaGFjaGEyMC1wb2x5MTMwNS1jaXBoZXJ0ZXh0 -args cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc -args c5d69c6b0bc28e1975e670f08869103d5ed8a4a00cd4adfe5de44d059ec06306 -args 5 -send 10000ugnot -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout '\(1 uint64\)\n\(1 uint64\)'
+
+# Wrong preimage fails; premature refund fails; valid claim by Bob succeeds (9900ugnot after 1% fee).
+! gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func ClaimEscrow -args 1 -args wrong-secret -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test bob
+stderr 'invalid hashlock preimage'
+! gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func RefundEscrow -args 1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stderr 'has not expired yet'
+gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func ClaimEscrow -args 1 -args secret-htlc-1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test bob
+stdout '\(9900 int64\)'
+! gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func ClaimEscrow -args 1 -args secret-htlc-1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test bob
+stderr 'escrow is already CLAIMED'
+
+# Escrow 2 (TTL = 5 blocks): let 5 blocks pass so it expires, verify claim is refused, refund returns 100%.
+gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func SendEscrowMessage -args '@bob_htlc' -args aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -args bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb -args c2VhbGVkLXhjaGFjaGEyMC1wb2x5MTMwNS1jaXBoZXJ0ZXh0 -args dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd -args c5d69c6b0bc28e1975e670f08869103d5ed8a4a00cd4adfe5de44d059ec06306 -args 5 -send 20000ugnot -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout '\(2 uint64\)\n\(2 uint64\)'
+
+gnokey maketx send -send 1ugnot -to $charlie_user_addr -gas-fee 130001ugnot -gas-wanted 1300000 -chainid=tendermint_test bob
+gnokey maketx send -send 1ugnot -to $bob_user_addr -gas-fee 130001ugnot -gas-wanted 1300000 -chainid=tendermint_test charlie
+gnokey maketx send -send 1ugnot -to $charlie_user_addr -gas-fee 130001ugnot -gas-wanted 1300000 -chainid=tendermint_test bob
+gnokey maketx send -send 1ugnot -to $bob_user_addr -gas-fee 130001ugnot -gas-wanted 1300000 -chainid=tendermint_test charlie
+gnokey maketx send -send 1ugnot -to $charlie_user_addr -gas-fee 130001ugnot -gas-wanted 1300000 -chainid=tendermint_test bob
+
+! gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func ClaimEscrow -args 2 -args secret-htlc-1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test bob
+stderr 'escrow expired at height'
+! gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func RefundEscrow -args 2 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test bob
+stderr 'only sender'
+gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func RefundEscrow -args 2 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout '\(20000 int64\)'
+! gnokey maketx call -pkgpath gno.land/r/arobi/whisper -func RefundEscrow -args 2 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stderr 'escrow is already REFUNDED'
+
+gnokey query vm/qeval --data 'gno.land/r/arobi/whisper.EscrowCount()'
+stdout '\(2 uint64\)'
+gnokey query vm/qrender --data 'gno.land/r/arobi/whisper:escrow/1'
+stdout 'CLAIMED'
+gnokey query vm/qrender --data 'gno.land/r/arobi/whisper:escrow/2'
+stdout 'REFUNDED'

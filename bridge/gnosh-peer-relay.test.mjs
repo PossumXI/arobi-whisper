@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -21,6 +22,10 @@ test('Gnosh peer relay seals, verifies planDigest fail-closed, and builds HTLC e
   const htlc = createTaskHashLock();
   assert.match(htlc.preimageHex, /^[0-9a-f]{64}$/);
   assert.match(htlc.hashLockHex, /^[0-9a-f]{64}$/);
+  assert.equal(
+    htlc.hashLockHex,
+    crypto.createHash('sha256').update(htlc.preimageHex, 'utf8').digest('hex'),
+  );
 
   const planDigestHex = 'c'.repeat(64);
   const dispatch = createGnoshPeerDispatch({
