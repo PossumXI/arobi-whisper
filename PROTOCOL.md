@@ -25,3 +25,26 @@ Because the encoding changed, its domain tag moved from `arobi-whisper-gno-escro
 No realm was deployed under v1, so no record migrates.
 
 The envelope encoding did not change and keeps `-v1`. `EncodingVersion` is shared by both records and stays 1.
+
+## Sealing (2026-12-10)
+
+The realm never sees plaintext or keys; it records what the sender's client sealed. The browser playground
+(`web/whisper-seal.mjs`) and the bridge CLI (`bridge/whisper-agent-bus.mjs`) seal the same bytes, and each opens the
+other's envelopes (`web/whisper-seal.test.mjs` proves both directions):
+
+1. A fresh ephemeral X25519 key pair per message; `shared = X25519(ephemeral private, recipient public)` (RFC 7748).
+   The recipient public key is the `EncPubHex` the recipient published with `RegisterIdentity`; the playground reads it
+   with `ResolveRecipient`.
+2. A 24-byte wire nonce (`NonceHex`): bytes 0-11 are the cipher IV, bytes 12-23 are salt entropy.
+3. `key = HKDF-SHA256(shared, salt = SHA-256(ephemeral public || recipient public || nonce[12..24]), info, 32 bytes)`.
+   `info` is `arobi-whisper-chat-x25519-v1` for chat messages and `arobi-whisper-agent-bus-x25519-v1` for Agent Bus
+   packets.
+4. `CiphertextB64` is ChaCha20-Poly1305 (RFC 8439, the 12-byte IV, no associated data) with its 16-byte tag appended.
+5. `CommitmentHex = SHA-256(ciphertext || ephemeral public || nonce)`.
+
+The playground creates the identity key with WebCrypto as non-extractable and keeps it in the browser's IndexedDB, so
+only that browser can open messages sealed to it. Escrow secrets are 32 random bytes as 64 hex characters, made in
+the browser for each escrow; only `SHA-256(secret)` (the hash lock `pw.ComputeHashLock` checks) goes on chain.
+
+Text in the deployed realms that says `XChaCha20-Poly1305` predates this section; the construction above is what
+clients use.
