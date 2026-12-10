@@ -125,17 +125,19 @@
     <div class="grid">
       <div class="card">
         <h2>Wallet, Keys &amp; Claim-Once @Handle</h2>
-        <label>Whisper Realm Path</label>
-        <input id="realmPath" value="gno.land/r/g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t/whisper" />
-        <label>Caller address (g1)</label>
-        <input id="callerAddr" value="g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t" />
-        <label>Handle (claim-once)</label>
-        <input id="handle" value="alice_whisper" />
-        <label>Local X25519 Public Key (hex)</label>
-        <input id="pubHex" readonly placeholder="Click Generate X25519 Keypair" />
+        <label for="realmPath">Whisper Realm Path</label>
+        <input id="realmPath" value="gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v2" />
+        <label for="callerAddr">Your address (g1)</label>
+        <input id="callerAddr" value="" placeholder="Connect Adena to fill this in" />
+        <label for="handle">Handle (claim-once)</label>
+        <input id="handle" value="" placeholder="your_handle" />
+        <label for="pubHex">This browser's X25519 public key (hex)</label>
+        <input id="pubHex" readonly placeholder="Click Create or Load Key" />
         <button id="btnConnect" class="action">Connect Adena Wallet</button>
-        <button id="btnGenKeys" class="secondary">Generate X25519 Keypair</button>
+        <button id="btnGenKeys" class="secondary">Create or Load Key</button>
         <button id="btnRegister" class="action">RegisterIdentity Tx</button>
+        <button id="btnForgetKey" class="danger">Forget This Browser's Key</button>
+        <p class="sub" style="margin:10px 0 0;font-size:.8rem">The private key is created non-extractable and stays in this browser's storage. Messages sealed to it can only be opened here.</p>
       </div>
       <div class="card">
         <h2>GNOT Service Tiers &amp; Anti-Spam Inbox Policy</h2>
@@ -144,9 +146,9 @@
           <div class="tier"><strong>Pro (25 GNOT / 30d)</strong><br/>2,500 credits / period<br/>16 KiB max envelope<br/>HTLC DeFi Escrows (1% claim fee, 0% refund)</div>
         </div>
         <button id="btnSubscribe" class="action">Subscribe Pro (25 GNOT)</button>
-        <label>Anti-Spam Minimum Direct Tip (ugnot)</label>
+        <label for="minTip">Anti-Spam Minimum Direct Tip (ugnot)</label>
         <input id="minTip" type="number" value="5000" />
-        <label>Require Allowlisted Senders Only</label>
+        <label for="allowListOnly">Require Allowlisted Senders Only</label>
         <select id="allowListOnly"><option value="false">No (open inbox)</option><option value="true">Yes (allowlist only)</option></select>
         <button id="btnPolicy" class="secondary">SetInboxPolicy Tx</button>
       </div>
@@ -158,29 +160,39 @@
     <div class="grid">
       <div class="card">
         <h2>Seal E2EE Message + Direct Tip or HTLC Escrow</h2>
-        <label>Recipient (@handle or g1...)</label>
-        <input id="toRecipient" value="@bob_defi" />
-        <label>Plaintext (encrypted client-side in browser)</label>
-        <textarea id="plaintext" rows="3">Releasing HTLC preimage after RFC 6962 checkpoint verification.</textarea>
-        <label>Delivery Mode</label>
+        <label for="toRecipient">Recipient (@handle or g1...)</label>
+        <input id="toRecipient" value="@arobi_ops" />
+        <label for="plaintext">Plaintext (sealed in this browser for the recipient's published key)</label>
+        <textarea id="plaintext" rows="3">gm from the Arobi Whisper playground on onyx-1.</textarea>
+        <label for="sendMode">Delivery Mode</label>
         <select id="sendMode">
           <option value="tip">Direct Tip (SendMessage — 100% direct to recipient)</option>
           <option value="escrow">Pro HTLC DeFi Escrow (SendEscrowMessage — 1% settlement fee)</option>
         </select>
-        <label>Amount (ugnot)</label>
+        <label for="amountUgnot">Amount (ugnot)</label>
         <input id="amountUgnot" type="number" value="50000" />
-        <label>HTLC Preimage (hashed locally with SHA-256)</label>
-        <input id="preimage" value="arobi-htlc-secret-2026" />
+        <label for="preimage">Escrow Secret (made for you; only its SHA-256 goes on chain)</label>
+        <input id="preimage" value="" placeholder="A fresh random secret is made when you send an escrow" autocomplete="off" />
         <button id="btnSend" class="action">Seal Locally &amp; Build Tx</button>
+        <button id="btnNewSecret" class="secondary">New Escrow Secret</button>
       </div>
       <div class="card">
         <h2>Claim or Refund HTLC DeFi Escrow</h2>
-        <label>Escrow ID</label>
+        <label for="escrowId">Escrow ID</label>
         <input id="escrowId" type="number" value="1" />
-        <label>Secret Preimage (for ClaimEscrow)</label>
-        <input id="claimPreimage" value="arobi-htlc-secret-2026" />
+        <label for="claimPreimage">Secret (the sender gives it to you to release the escrow)</label>
+        <input id="claimPreimage" value="" placeholder="Paste the secret the sender shared with you" autocomplete="off" />
         <button id="btnClaim" class="action">ClaimEscrow Tx (99% recipient / 1% fee)</button>
         <button id="btnRefund" class="secondary">RefundEscrow Tx (100% sender after expiry)</button>
+      </div>
+      <div class="card">
+        <h2>Open a Sealed Message</h2>
+        <label for="envelopeJson">Envelope JSON (ephemeralPubHex, nonceHex, ciphertextB64, commitmentHex)</label>
+        <textarea id="envelopeJson" rows="5" placeholder='{"ephemeralPubHex":"…","nonceHex":"…","ciphertextB64":"…","commitmentHex":"…"}'></textarea>
+        <label for="openKind">Envelope kind</label>
+        <select id="openKind"><option value="chat">Chat message</option><option value="agentbus">Agent Bus packet</option></select>
+        <button id="btnOpen" class="action">Open With This Browser's Key</button>
+        <button id="btnSelfTest" class="secondary">Self-Test: Seal to My Key, Then Open</button>
       </div>
     </div>
   </section>
@@ -189,14 +201,14 @@
   <section id="tab-agentbus" class="panel">
     <div class="card">
       <h2>Cross-Shell / Cross-Harness Encrypted Familiar Agent Bus</h2>
-      <p class="sub" style="margin-bottom:8px">Seals structured <code>whisper-agent-bus/1</code> handoffs, capability leases, and memory recall proofs across <strong>Ullumii</strong>, <strong>gnosh.ai</strong>, Docker/WSL shells, and sovereign local GPUs.</p>
+      <p class="sub" style="margin-bottom:8px">Seals structured <code>whisper-agent-bus/1</code> handoffs, capability leases, and memory recall proofs across <strong>Ullumii</strong>, <strong>gnosh.ai</strong>, Docker/WSL shells, and sovereign local GPUs, for the recipient on tab 2. The bridge CLI (<code>node bridge/whisper-agent-bus.mjs open</code>) opens the same envelopes.</p>
       <div class="grid">
         <div>
-          <label>From Harness / Agent</label>
+          <label for="busFrom">From Harness / Agent</label>
           <input id="busFrom" value="ullumii / ullumii-coordinator" />
-          <label>To Harness / Agent</label>
+          <label for="busTo">To Harness / Agent</label>
           <input id="busTo" value="gnosh.ai / gnosh-executor-linux" />
-          <label>Message Kind</label>
+          <label for="busKind">Message Kind</label>
           <select id="busKind">
             <option value="handoff">handoff</option>
             <option value="capability_lease">capability_lease</option>
@@ -207,9 +219,9 @@
           </select>
         </div>
         <div>
-          <label>RFC 6962 Evidence Root (64 hex)</label>
+          <label for="busRoot">RFC 6962 Evidence Root (64 hex)</label>
           <input id="busRoot" value="0063b52374e4586986e90d50fd5b6cdd3615a94b63d98cd639fa1ee771555443" />
-          <label>Task / Capability Payload JSON</label>
+          <label for="busPayload">Task / Capability Payload JSON</label>
           <textarea id="busPayload" rows="4">{"task":"rebalance","target":"pool:gnot-usdc","maxSpendUgnot":1000}</textarea>
         </div>
       </div>
@@ -221,9 +233,9 @@
   <section id="tab-onyx" class="panel">
     <div class="card">
       <h2>Live Onyx Testnet (<code>onyx-1</code>) On-Chain Proof</h2>
-      <label>Onyx JSON-RPC Endpoint</label>
+      <label for="rpcUrl">Onyx JSON-RPC Endpoint</label>
       <input id="rpcUrl" value="https://rpc.onyx.testnets.gno.land:443" />
-      <button id="btnQueryOnyx" class="action">Query Live Onyx-1 Block Height &amp; Submitted Packages</button>
+      <button id="btnQueryOnyx" class="action">Query Live Onyx-1 Height, the Realm's Namespace &amp; Its Counts</button>
     </div>
   </section>
 
@@ -238,14 +250,18 @@
   import {
     buildRegisterIdentityTx, buildSubscribeTx, buildSetInboxPolicyTx,
     buildSendMessageTx, buildSendEscrowTx, buildClaimEscrowTx, buildRefundEscrowTx,
-    broadcastWithAdena,
+    broadcastWithAdena, queryWhisperEval,
   } from './adena-whisper.mjs';
+  import {
+    AGENT_BUS_INFO, CHAT_INFO, generateIdentityKey, sealEnvelope, openEnvelope, newHtlcSecret, htlcHashLock,
+  } from './whisper-seal.mjs';
 
   const $ = (id) => document.getElementById(id);
-  const toHex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
-  const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
-  const sha256Hex = async (bytes) => toHex(await crypto.subtle.digest('SHA-256', bytes));
   const show = (obj) => { $('output').textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2); };
+  const run = (fn) => async () => { try { await fn(); } catch (e) { show({ error: String(e?.message || e) }); } };
+  const realm = () => $('realmPath').value.trim();
+  const rpc = () => $('rpcUrl').value.trim().replace(/\/$/, '');
+  const caller = () => $('callerAddr').value.trim();
 
   document.querySelectorAll('.tab').forEach((btn) => {
     btn.onclick = () => {
@@ -256,117 +272,160 @@
     };
   });
 
-  let localPubHex = '';
+  // This browser's identity key: a non-extractable X25519 CryptoKey kept in IndexedDB, so a reload keeps the inbox key.
+  const KEY_DB = 'arobi-whisper-playground';
+  const KEY_STORE = 'identity';
+  const keyDb = () => new Promise((resolve, reject) => {
+    const req = indexedDB.open(KEY_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(KEY_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  const keyStore = async (mode, act) => {
+    const db = await keyDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(KEY_STORE, mode);
+      const req = act(tx.objectStore(KEY_STORE));
+      tx.oncomplete = () => resolve(req.result);
+      tx.onerror = () => reject(tx.error);
+    });
+  };
+  let identity = null;
+  async function ensureIdentity() {
+    if (identity) return identity;
+    identity = (await keyStore('readonly', (s) => s.get('current')).catch(() => null)) || null;
+    if (!identity) {
+      identity = await generateIdentityKey();
+      await keyStore('readwrite', (s) => s.put(identity, 'current'));
+    }
+    $('pubHex').value = identity.encPubHex;
+    return identity;
+  }
+  keyStore('readonly', (s) => s.get('current')).then((saved) => {
+    if (saved) { identity = saved; $('pubHex').value = saved.encPubHex; }
+  }).catch(() => {});
+
+  const RECIPIENT = /^(@?[a-z0-9_]{1,32}|g1[0-9a-z]{38})$/;
+  async function resolveRecipient(input) {
+    const q = input.trim();
+    if (!RECIPIENT.test(q)) throw new Error('Enter a recipient @handle or g1 address.');
+    const raw = await queryWhisperEval(rpc(), `ResolveRecipient("${q}")`, realm());
+    const m = raw && raw.match(/^\("(.*)" string\)$/s);
+    if (!m) throw new Error(`The realm ${realm()} has no identity for ${q}.`);
+    const [address, encPubHex, handle, tier, minTip, allowListOnly] = m[1].split('|');
+    if (!/^[0-9a-f]{64}$/.test(encPubHex || '')) throw new Error(`${q} has no published X25519 key.`);
+    return { address, encPubHex, handle, tier, minTipUgnot: Number(minTip), allowListOnly: allowListOnly === 'true' };
+  }
 
   async function maybeBroadcast(tx, extra = {}) {
     if (window.adena) {
+      if (!caller()) throw new Error('Connect Adena first: the transaction is signed by your address.');
       try {
         const res = await broadcastWithAdena(tx);
         show({ broadcast: res, ...extra, tx });
-        return;
       } catch (e) {
         show({ adenaError: String(e.message || e), ...extra, txPreview: tx });
-        return;
       }
+      return;
     }
     show({ mode: 'offline-tx-preview (connect Adena wallet to broadcast)', ...extra, tx });
   }
 
-  $('btnConnect').onclick = async () => {
-    try {
-      if (!window.adena) throw new Error('Adena wallet not detected — install https://adena.app or use offline tx-preview mode.');
-      await window.adena.AddEstablish('Arobi Whisper');
-      const acct = await window.adena.GetAccount();
-      if (acct?.data?.address) $('callerAddr').value = acct.data.address;
-      show({ connected: true, account: acct?.data });
-    } catch (e) { show(String(e.message || e)); }
-  };
+  $('btnConnect').onclick = run(async () => {
+    if (!window.adena) throw new Error('Adena wallet not detected — install https://adena.app or use offline tx-preview mode.');
+    await window.adena.AddEstablish('Arobi Whisper');
+    const acct = await window.adena.GetAccount();
+    if (acct?.data?.address) $('callerAddr').value = acct.data.address;
+    show({ connected: true, address: acct?.data?.address, chainId: acct?.data?.chainId });
+  });
 
-  $('btnGenKeys').onclick = async () => {
-    try {
-      const kp = await crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveBits']);
-      const raw = await crypto.subtle.exportKey('raw', kp.publicKey);
-      localPubHex = toHex(raw);
-      $('pubHex').value = localPubHex;
-      show({ algorithm: 'WebCrypto X25519 (RFC 7748)', encPubHex: localPubHex, note: 'Private key never leaves this browser.' });
-    } catch {
-      const pub = crypto.getRandomValues(new Uint8Array(32));
-      localPubHex = toHex(pub);
-      $('pubHex').value = localPubHex;
-      show({ algorithm: '32-byte local key material (fallback)', encPubHex: localPubHex });
-    }
-  };
+  $('btnGenKeys').onclick = run(async () => {
+    const fresh = !identity;
+    const id = await ensureIdentity();
+    show({ algorithm: 'WebCrypto X25519 (RFC 7748)', encPubHex: id.encPubHex, privateKey: 'non-extractable, kept in this browser', state: fresh ? 'ready' : 'already loaded' });
+  });
 
-  $('btnRegister').onclick = async () => {
-    if (!localPubHex) await $('btnGenKeys').onclick();
-    const tx = buildRegisterIdentityTx($('callerAddr').value.trim(), {
-      encPubHex: localPubHex, handle: $('handle').value.trim(), displayName: $('handle').value.trim(),
-    }, $('realmPath').value.trim());
+  $('btnForgetKey').onclick = run(async () => {
+    if (!confirm('Forget this browser\'s key? Messages already sealed to it can no longer be opened here.')) return;
+    await keyStore('readwrite', (s) => s.delete('current'));
+    identity = null;
+    $('pubHex').value = '';
+    show({ forgotten: true });
+  });
+
+  $('btnRegister').onclick = run(async () => {
+    const id = await ensureIdentity();
+    const handle = $('handle').value.trim().replace(/^@/, '');
+    if (!/^[a-z0-9_]{3,32}$/.test(handle)) throw new Error('Choose a handle: 3-32 lowercase letters, digits or _.');
+    const tx = buildRegisterIdentityTx(caller(), { encPubHex: id.encPubHex, handle, displayName: handle }, realm());
     await maybeBroadcast(tx);
-  };
+  });
 
-  $('btnSubscribe').onclick = async () => {
-    const tx = buildSubscribeTx($('callerAddr').value.trim(), 25000000, $('realmPath').value.trim());
+  $('btnSubscribe').onclick = run(async () => {
+    const tx = buildSubscribeTx(caller(), 25000000, realm());
     await maybeBroadcast(tx, { tier: 'Pro (25 GNOT / 30 days, 2,500 credits, 16 KiB, DeFi HTLC escrows)' });
-  };
+  });
 
-  $('btnPolicy').onclick = async () => {
-    const tx = buildSetInboxPolicyTx($('callerAddr').value.trim(), {
+  $('btnPolicy').onclick = run(async () => {
+    const tx = buildSetInboxPolicyTx(caller(), {
       minTipUgnot: Number($('minTip').value) || 0,
       allowListOnly: $('allowListOnly').value === 'true',
-    }, $('realmPath').value.trim());
+    }, realm());
     await maybeBroadcast(tx);
-  };
+  });
 
-  async function sealLocal(plaintextStr) {
-    const ptBytes = new TextEncoder().encode(plaintextStr);
-    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
-    const ephPub = crypto.getRandomValues(new Uint8Array(32));
-    const nonce24 = crypto.getRandomValues(new Uint8Array(24));
-    const ctBytes = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce24.slice(0, 12) }, key, ptBytes));
-    const commitInput = new Uint8Array(ctBytes.length + 56);
-    commitInput.set(ctBytes, 0); commitInput.set(ephPub, ctBytes.length); commitInput.set(nonce24, ctBytes.length + 32);
-    return {
-      ephemeralPubHex: toHex(ephPub),
-      nonceHex: toHex(nonce24),
-      ciphertextB64: toB64(ctBytes),
-      commitmentHex: await sha256Hex(commitInput),
-    };
-  }
+  $('btnNewSecret').onclick = run(async () => {
+    const { preimage, hashLockHex } = await newHtlcSecret();
+    $('preimage').value = preimage;
+    show({ hashLockHex, note: 'Only the hash goes on chain. Give the secret to the recipient when you want to release the escrow.' });
+  });
 
-  $('btnSend').onclick = async () => {
-    const sealed = await sealLocal($('plaintext').value);
+  $('btnSend').onclick = run(async () => {
+    const to = await resolveRecipient($('toRecipient').value);
+    const sealed = await sealEnvelope(to.encPubHex, $('plaintext').value, CHAT_INFO);
     const amount = Number($('amountUgnot').value) || 0;
-    const realm = $('realmPath').value.trim();
-    const caller = $('callerAddr').value.trim();
-    const toAddrOrHandle = $('toRecipient').value.trim();
-    let tx;
+    const recipient = { address: to.address, handle: to.handle, tier: to.tier, sealedFor: to.encPubHex };
     if ($('sendMode').value === 'escrow') {
-      const pre = $('preimage').value;
-      const hashLockHex = pre ? await sha256Hex(new TextEncoder().encode(pre)) : '';
-      tx = buildSendEscrowTx(caller, { toAddrOrHandle, ...sealed, hashLockHex, ttlBlocks: 100, amountUgnot: amount }, realm);
+      if (!$('preimage').value.trim()) $('preimage').value = (await newHtlcSecret()).preimage;
+      const hashLockHex = await htlcHashLock($('preimage').value.trim());
+      const tx = buildSendEscrowTx(caller(), { toAddrOrHandle: to.address, ...sealed, hashLockHex, ttlBlocks: 100, amountUgnot: amount }, realm());
+      await maybeBroadcast(tx, { recipient, envelope: sealed, hashLockHex, secret: 'kept in the Escrow Secret field, never sent on chain' });
     } else {
-      tx = buildSendMessageTx(caller, { toAddrOrHandle, ...sealed, tipUgnot: amount }, realm);
+      const tx = buildSendMessageTx(caller(), { toAddrOrHandle: to.address, ...sealed, tipUgnot: amount }, realm());
+      await maybeBroadcast(tx, { recipient, envelope: sealed });
     }
-    await maybeBroadcast(tx, { zeroPlaintextOnChain: true, commitmentHex: sealed.commitmentHex });
-  };
+  });
 
-  $('btnClaim').onclick = async () => {
-    const tx = buildClaimEscrowTx($('callerAddr').value.trim(), {
-      escrowId: Number($('escrowId').value) || 1,
-      preimage: $('claimPreimage').value,
-    }, $('realmPath').value.trim());
+  $('btnClaim').onclick = run(async () => {
+    const preimage = $('claimPreimage').value.trim();
+    if (!preimage) throw new Error('Paste the secret the sender shared with you.');
+    const tx = buildClaimEscrowTx(caller(), { escrowId: Number($('escrowId').value) || 1, preimage }, realm());
     await maybeBroadcast(tx, { settlementSplit: '99% recipient / 1% protocol settlement fee in GNOT' });
-  };
+  });
 
-  $('btnRefund').onclick = async () => {
-    const tx = buildRefundEscrowTx($('callerAddr').value.trim(), {
-      escrowId: Number($('escrowId').value) || 1,
-    }, $('realmPath').value.trim());
+  $('btnRefund').onclick = run(async () => {
+    const tx = buildRefundEscrowTx(caller(), { escrowId: Number($('escrowId').value) || 1 }, realm());
     await maybeBroadcast(tx, { refundFee: '0% (100% returned to sender after expiry)' });
-  };
+  });
 
-  $('btnSealBus').onclick = async () => {
+  $('btnOpen').onclick = run(async () => {
+    const id = await ensureIdentity();
+    const envelope = JSON.parse($('envelopeJson').value);
+    const info = $('openKind').value === 'agentbus' ? AGENT_BUS_INFO : CHAT_INFO;
+    const text = new TextDecoder().decode(await openEnvelope(envelope, id.privateKey, id.encPubHex, info));
+    show({ opened: true, commitmentChecked: envelope.commitmentHex, plaintext: text });
+  });
+
+  $('btnSelfTest').onclick = run(async () => {
+    const id = await ensureIdentity();
+    const text = $('plaintext').value;
+    const envelope = await sealEnvelope(id.encPubHex, text, CHAT_INFO);
+    const opened = new TextDecoder().decode(await openEnvelope(envelope, id.privateKey, id.encPubHex, CHAT_INFO));
+    $('envelopeJson').value = JSON.stringify(envelope, null, 2);
+    show({ selfTest: opened === text ? 'PASS' : 'FAIL', sealedFor: id.encPubHex, envelope, opened });
+  });
+
+  $('btnSealBus').onclick = run(async () => {
     const [fromHarness, fromAgentId] = $('busFrom').value.split('/').map((s) => s.trim());
     const [toHarness, toAgentId] = $('busTo').value.split('/').map((s) => s.trim());
     const packet = {
@@ -379,33 +438,41 @@
       evidenceRootHex: $('busRoot').value.trim(),
       payload: JSON.parse($('busPayload').value),
     };
-    const sealed = await sealLocal(JSON.stringify(packet));
-    const tx = buildSendMessageTx($('callerAddr').value.trim(), {
-      toAddrOrHandle: '@bob_defi', ...sealed, tipUgnot: 0,
-    }, $('realmPath').value.trim());
-    show({ sealedCrossHarnessEnvelope: sealed, routeSummary: { from: `${packet.fromHarness}/${packet.fromAgentId}`, to: `${packet.toHarness}/${packet.toAgentId}`, kind: packet.kind }, tx });
-  };
+    const to = await resolveRecipient($('toRecipient').value);
+    const sealed = await sealEnvelope(to.encPubHex, JSON.stringify(packet), AGENT_BUS_INFO);
+    const tx = buildSendMessageTx(caller(), { toAddrOrHandle: to.address, ...sealed, tipUgnot: 0 }, realm());
+    show({ sealedCrossHarnessEnvelope: sealed, sealedFor: { address: to.address, handle: to.handle, encPubHex: to.encPubHex }, routeSummary: { from: `${packet.fromHarness}/${packet.fromAgentId}`, to: `${packet.toHarness}/${packet.toAgentId}`, kind: packet.kind }, tx });
+  });
 
-  $('btnQueryOnyx').onclick = async () => {
-    const rpc = $('rpcUrl').value.trim().replace(/\/$/, '');
-    try {
-      const st = await (await fetch(`${rpc}/status`)).json();
-      const ns = 'g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t';
-      const qInert = async (prefix) => {
-        const b64 = btoa(`gno.land/${prefix}/${ns}`);
-        const j = await (await fetch(`${rpc}/abci_query?path=%22vm/qinertpaths%22&data=%22${encodeURIComponent(b64)}%22`)).json();
-        const d = j?.result?.response?.ResponseBase?.Data;
-        return d ? atob(d).trim().split('\n') : [];
-      };
-      show({
-        network: st?.result?.node_info?.network,
-        latestBlockHeight: st?.result?.sync_info?.latest_block_height,
-        latestBlockTime: st?.result?.sync_info?.latest_block_time,
-        onChainPackages: await qInert('p'),
-        onChainRealms: await qInert('r'),
-      });
-    } catch (e) { show({ rpcError: String(e.message || e) }); }
-  };
+  $('btnQueryOnyx').onclick = run(async () => {
+    const base = rpc();
+    const ns = (realm().match(/^gno\.land\/r\/(g1[0-9a-z]{38})\//) || [])[1];
+    if (!ns) throw new Error('The realm path must look like gno.land/r/<g1 namespace>/whisper/v2.');
+    const st = await (await fetch(`${base}/status`)).json();
+    const paths = async (kind) => {
+      const data = btoa(`gno.land/${kind}/${ns}`);
+      const j = await (await fetch(`${base}/abci_query?path=%22vm/qpaths%22&data=%22${encodeURIComponent(data)}%22`)).json();
+      const d = j?.result?.response?.ResponseBase?.Data;
+      return d ? atob(d).trim().split('\n').filter(Boolean) : [];
+    };
+    const value = async (expr) => {
+      const raw = await queryWhisperEval(base, expr, realm());
+      const m = raw && raw.match(/^\((?:"(.*)" string|(\d+) uint64)\)$/s);
+      return m ? (m[1] ?? Number(m[2])) : raw;
+    };
+    show({
+      network: st?.result?.node_info?.network,
+      latestBlockHeight: st?.result?.sync_info?.latest_block_height,
+      latestBlockTime: st?.result?.sync_info?.latest_block_time,
+      namespace: ns,
+      packages: await paths('p'),
+      realms: await paths('r'),
+      whisperRealm: realm(),
+      sealedMessages: await value('MessageCount()'),
+      escrows: await value('EscrowCount()'),
+      evidenceRoot: await value('Root()'),
+    });
+  });
 </script>
 </body>
 </html>

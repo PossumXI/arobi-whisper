@@ -1,7 +1,7 @@
 // Arobi Whisper — Adena Wallet + RPC Adapter & Wire-Compatible E2EE Helper.
 //
 // Connects client-side Arobi Whisper v1 sealed-box encryption (X25519 + HKDF-SHA256 +
-// XChaCha20-Poly1305) directly to gno.land/r/arobi/whisper via Adena wallet (window.adena)
+// ChaCha20-Poly1305, web/whisper-seal.mjs) directly to gno.land/r/arobi/whisper via Adena wallet (window.adena)
 // and Gno.land ABCI queries (abci_query vm/qeval).
 
 export const WHISPER_REALM_PATH = 'gno.land/r/arobi/whisper';

@@ -1,6 +1,6 @@
 # Arobi Whisper
 
-**End-to-end encrypted DeFi messenger built on Gno.land — client-sealed `X25519 + XChaCha20-Poly1305` chat paired with GNOT tipping, HTLC/expiry DeFi escrows, programmable anti-spam inbox rules, and RFC 6962 cryptographic evidence proofs. Deployed to the Gno.land Onyx testnet (`onyx-1`).**
+**End-to-end encrypted DeFi messenger built on Gno.land — client-sealed `X25519 + ChaCha20-Poly1305` chat paired with GNOT tipping, HTLC/expiry DeFi escrows, programmable anti-spam inbox rules, and RFC 6962 cryptographic evidence proofs. Deployed to the Gno.land Onyx testnet (`onyx-1`).**
 
 Built by [Arobi Technology Alliance, Inc.](https://aura-genesis.org) (live web app at [aura-genesis.org/whisper](https://aura-genesis.org/whisper)) for the **Gnome Tavern hackathon**. Tested with `gno test` on current master.
 
@@ -61,7 +61,7 @@ Deploy commands are in [Deploying to Gno.land Onyx Testnet (`onyx-1`)](#deployin
 Arobi Whisper is an agent chat realm built on Gno.land and submitted on-chain to the Gno.land Onyx testnet (`onyx-1`), where it awaits activation (see the deployment section below).
 
 - **Zero Centralized Server / Zero TOFU:** Your X25519 encryption public key and claim-once `@handle` bind directly to your native `g1...` address via `cur.Previous().Address()`.
-- **True End-to-End Encryption:** Every message is sealed client-side with an ephemeral X25519 key + `HKDF-SHA256` (`arobi-whisper-x25519-xchacha-v1`) + `XChaCha20-Poly1305` (24-byte nonce). Only ciphertext, ephemeral public key, nonce, and `SHA-256` commitment ever touch Gno.land state.
+- **True End-to-End Encryption:** Every message is sealed client-side with an ephemeral X25519 key + `HKDF-SHA256` + `ChaCha20-Poly1305` (RFC 8439) under a 24-byte wire nonce (12-byte cipher IV + 12 bytes of salt entropy); the playground and the bridge CLI seal the same bytes (see `PROTOCOL.md`, "Sealing"). Only ciphertext, ephemeral public key, nonce, and `SHA-256` commitment ever touch Gno.land state.
 - **Tiered GNOT Subscriptions & Service Fees (mirroring live `aura-genesis.org/whisper`):**
   - **Free Tier:** `110` credits, `4 KiB` max ciphertext, standard E2EE messaging.
   - **Pro Subscription (`Subscribe` in GNOT — default `25 GNOT` / 30 days):** `2,500` credits per 30-day period, `16 KiB` encrypted envelopes, and DeFi HTLC escrow creation.
@@ -119,7 +119,7 @@ before decryption. Legs whose runner is unavailable are skipped and reported.
 
 ```bash
 bash scripts/run-gno-tests.sh
-node --test web/adena-whisper.test.mjs bridge/whisper-agent-bus.test.mjs bridge/gnosh-peer-relay.test.mjs
+node --test web/adena-whisper.test.mjs web/whisper-seal.test.mjs bridge/whisper-agent-bus.test.mjs bridge/gnosh-peer-relay.test.mjs
 
 # Connect Arobi Whisper directly into gnosh.ai as a local MCP tool
 node bridge/whisper-mcp-server.mjs --print-gnosh-mcp
