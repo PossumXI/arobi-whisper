@@ -4,7 +4,7 @@
 
 Built by [Arobi Technology Alliance, Inc.](https://aura-genesis.org) (live web app at [aura-genesis.org/whisper](https://aura-genesis.org/whisper)) for the **Gnome Tavern hackathon**. Tested with `gno test` on current master.
 
-- **1080p Demo Video (2m 11s):** [Watch / Download MP4](https://github.com/PossumXI/arobi-whisper/releases/download/v1.0.0-gnome-tavern/Arobi_Whisper_Demo_1080p.mp4)
+- **1080p Demo Video (2m 22s):** [Watch / Download MP4](https://github.com/PossumXI/arobi-whisper/releases/download/v1.0.0-gnome-tavern/Arobi_Whisper_Demo_1080p.mp4)
 - **Live Adena Browser Playground (100/100/100 PageSpeed):** [possumxi.github.io/arobi-whisper/web/](https://possumxi.github.io/arobi-whisper/web/)
 - **Public Benchmarks on Hugging Face Hub:** [Dataset (JSONL)](https://huggingface.co/datasets/TruLumecreator/immaculate-agent-gno-benchmarks) · [Interactive Space](https://huggingface.co/spaces/TruLumecreator/immaculate-agent-gno-benchmarks)
 
