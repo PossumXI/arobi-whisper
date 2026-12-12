@@ -87,13 +87,57 @@ export async function broadcastWithAdena(tx) {
 }
 
 /** Query a read-only Whisper realm expression via Gno.land Tendermint JSON-RPC abci_query. */
-export async function queryWhisperEval(rpcUrl, expr, pkgPath = WHISPER_REALM_PATH) {
+export async function queryWhisperEval(rpcUrl, expr, pkgPath = WHISPER_REALM_PATH, fetchFn = fetch) {
   const data = btoa(`${pkgPath}.${expr}`);
   const url = `${rpcUrl.replace(/\/$/, '')}/abci_query?path=%22vm/qeval%22&data=%22${encodeURIComponent(data)}%22`;
-  const res = await fetch(url);
+  const res = await fetchFn(url);
   if (!res.ok) throw new Error(`RPC HTTP ${res.status}`);
   const json = await res.json();
   const b64 = json?.result?.response?.ResponseBase?.Data;
   if (!b64) return null;
   return atob(b64);
+}
+
+/** Escape an arbitrary JS string into a safe Gno string literal argument for vm/qeval. */
+export function quoteGnoStringArg(value) {
+  return JSON.stringify(String(value ?? ''));
+}
+
+/**
+ * Parse a `vm/qeval` response line returned by Gno, e.g. `("..." string)` -> decoded JS string.
+ * Returns empty string if response is empty.
+ */
+export function parseQevalString(raw) {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  const m = trimmed.match(/^\(("[\s\S]*")\s+string\)$/);
+  if (m) {
+    return JSON.parse(m[1]);
+  }
+  if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
+    return JSON.parse(trimmed);
+  }
+  return trimmed;
+}
+
+/** Fetch newest inbox message IDs directly from chain state via InboxIDs(). */
+export async function fetchInboxIDsFromChain(rpcUrl, addrOrHandle, limit = 20, pkgPath = WHISPER_REALM_PATH, fetchFn = fetch) {
+  const n = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 20)));
+  const raw = await queryWhisperEval(rpcUrl, `InboxIDs(${quoteGnoStringArg(addrOrHandle)}, ${n})`, pkgPath, fetchFn);
+  const text = parseQevalString(raw);
+  if (!text) return [];
+  return text
+    .split(',')
+    .map((s) => Number.parseInt(s.trim(), 10))
+    .filter((id) => Number.isInteger(id) && id > 0);
+}
+
+/** Fetch and parse one sealed message envelope JSON directly from chain state via Envelope(). */
+export async function fetchEnvelopeFromChain(rpcUrl, msgID, pkgPath = WHISPER_REALM_PATH, fetchFn = fetch) {
+  const id = Math.trunc(Number(msgID));
+  if (!Number.isInteger(id) || id <= 0) throw new RangeError('msgID must be a positive integer');
+  const raw = await queryWhisperEval(rpcUrl, `Envelope(${id})`, pkgPath, fetchFn);
+  const text = parseQevalString(raw);
+  if (!text) return null;
+  return JSON.parse(text);
 }

@@ -9,6 +9,9 @@ import {
   buildSendEscrowTx,
   buildClaimEscrowTx,
   buildRefundEscrowTx,
+  parseQevalString,
+  fetchInboxIDsFromChain,
+  fetchEnvelopeFromChain,
 } from './adena-whisper.mjs';
 
 test('Adena tx builders emit canonical Gno /vm.m_call payloads', () => {
@@ -58,4 +61,51 @@ test('Adena tx builders emit canonical Gno /vm.m_call payloads', () => {
 
   const refund = buildRefundEscrowTx(caller, { escrowId: 2 });
   assert.deepEqual(refund.messages[0].value.args, ['2']);
+});
+
+test('on-chain InboxIDs and Envelope qeval readers parse sealed envelopes cleanly', async () => {
+  assert.equal(parseQevalString('("42,41" string)'), '42,41');
+  assert.equal(parseQevalString('("" string)'), '');
+
+  const calls = [];
+  const mockFetch = async (url) => {
+    calls.push(url);
+    const decoded = atob(decodeURIComponent(url.split('data=%22')[1].slice(0, -3)));
+    let answer = '("" string)';
+    if (decoded.includes('.InboxIDs(')) {
+      answer = '("9,4,1" string)';
+    } else if (decoded.includes('.Envelope(9)')) {
+      const env = {
+        id: 9,
+        from: 'g1alice',
+        to: 'g1bob',
+        ephemeralPubHex: 'aa'.repeat(32),
+        nonceHex: 'bb'.repeat(24),
+        ciphertextB64: 'YWJj',
+        commitmentHex: 'cc'.repeat(32),
+        tipUgnot: 0,
+        escrowId: 0,
+        height: 1800001,
+        leafIndex: 8,
+        leafHex: 'dd'.repeat(32),
+      };
+      answer = `(${JSON.stringify(JSON.stringify(env))} string)`;
+    }
+    return {
+      ok: true,
+      async json() {
+        return { result: { response: { ResponseBase: { Data: btoa(answer) } } } };
+      },
+    };
+  };
+
+  const ids = await fetchInboxIDsFromChain('https://rpc.onyx.testnets.gno.land', '@bob', 10, WHISPER_REALM_PATH, mockFetch);
+  assert.deepEqual(ids, [9, 4, 1]);
+
+  const env = await fetchEnvelopeFromChain('https://rpc.onyx.testnets.gno.land', 9, WHISPER_REALM_PATH, mockFetch);
+  assert.equal(env.id, 9);
+  assert.equal(env.ciphertextB64, 'YWJj');
+  assert.equal(calls.length, 2);
+
+  await assert.rejects(() => fetchEnvelopeFromChain('https://rpc.onyx.testnets.gno.land', 0, WHISPER_REALM_PATH, mockFetch), RangeError);
 });
