@@ -690,6 +690,48 @@ func MessageLeafHex(msgID uint64) string {
 	return assurance.Hex(messages.Get(seqKey(msgID)).(*pw.SealedEnvelope).LeafHash())
 }
 
+// Envelope returns one sealed message as JSON so a recipient's client reads ciphertext directly from chain state and
+// decrypts locally with its own X25519 key. Only public ciphertext metadata leaves the realm; plaintext never exists
+// on-chain.
+func Envelope(msgID uint64) string {
+	if msgID == 0 || msgID > messageCount {
+		panic("no message " + strconv.FormatUint(msgID, 10))
+	}
+	env := messages.Get(seqKey(msgID)).(*pw.SealedEnvelope)
+	var b strings.Builder
+	b.WriteString("{\"id\":" + strconv.FormatUint(env.ID, 10))
+	b.WriteString(",\"from\":" + strconv.Quote(env.From))
+	b.WriteString(",\"to\":" + strconv.Quote(env.To))
+	b.WriteString(",\"ephemeralPubHex\":" + strconv.Quote(env.EphemeralPubHex))
+	b.WriteString(",\"nonceHex\":" + strconv.Quote(env.NonceHex))
+	b.WriteString(",\"ciphertextB64\":" + strconv.Quote(env.CiphertextB64))
+	b.WriteString(",\"commitmentHex\":" + strconv.Quote(env.CommitmentHex))
+	b.WriteString(",\"tipUgnot\":" + strconv.FormatInt(env.TipUgnot, 10))
+	b.WriteString(",\"escrowId\":" + strconv.FormatUint(env.EscrowID, 10))
+	b.WriteString(",\"height\":" + strconv.FormatInt(env.Height, 10))
+	b.WriteString(",\"leafIndex\":" + strconv.FormatUint(env.LeafIndex, 10))
+	b.WriteString(",\"leafHex\":" + strconv.Quote(assurance.Hex(env.LeafHash())))
+	b.WriteString("}")
+	return b.String()
+}
+
+// InboxIDs returns the newest message IDs for one address or @handle (comma-separated, newest first, limit 1..100).
+func InboxIDs(addrOrHandle string, limit int) string {
+	id, ok := tryResolveIdentity(addrOrHandle)
+	if !ok {
+		return ""
+	}
+	if limit < 1 || limit > 100 {
+		limit = 100
+	}
+	var ids []string
+	id.Inbox.ReverseIterate("", "", func(_ string, v any) bool {
+		ids = append(ids, strconv.FormatUint(v.(uint64), 10))
+		return len(ids) >= limit
+	})
+	return strings.Join(ids, ",")
+}
+
 func ProofForLeaf(leafIndex, treeSize uint64) string {
 	proof, err := evidenceAcc.Proof(leafIndex, treeSize)
 	if err != nil {
