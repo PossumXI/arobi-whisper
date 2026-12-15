@@ -3,17 +3,22 @@
 *(Build name is **Arobi Whisper**. Public MIT repository. Package and stateful realm submitted on `onyx-1`. No private wallet or proprietary disclosures.)*
 
 
-## Mainnet deployment (gnoland-1)
+## Mainnet (gnoland-1): submitted, not enabled yet
 
-Deployed 2026-12-15 from the same source and deployer key as the `onyx-1` proof (`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`):
+Submitted 2026-12-15 from the same source and deployer key as the `onyx-1` proof (`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`):
 
 | Path | Block | Tx |
 | --- | --- | --- |
 | `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3` | 2,295,316 | `m8LxVvHtBOYrvjQKKpGdNd1gXZEsnpXE1Wiz9FVmWME=` |
 | `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3` | 2,295,318 | `v9cGgYDoAoxN4haO3UIjZMhIDDg6YQToRM7XTvgwX1A=` |
 
-It imports the SDK's `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2`, deployed on mainnet at block
-2,295,206. Live at [gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3](https://gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3) once mainnet GPAS publishes it.
+**These are not live yet.** Mainnet takes a storage deposit of 100 ugnot per stored byte when GPAS enables a package, and
+the deposit for these is not funded yet (the package needs about 1.4 GNOT, the realm about 7.1 GNOT). Until then gnoweb
+answers "Not Yet Enabled" for both paths, and https://gpas.gno.land/ shows their state. The realm imports the SDK's
+`gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2`, which is in the same position.
+
+What is live and checkable today is the Onyx testnet deployment below, with every transaction of the end-to-end run in
+[TESTNET_PROOF.md](TESTNET_PROOF.md).
 
 ---
 
