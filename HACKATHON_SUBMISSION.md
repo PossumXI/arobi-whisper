@@ -2,6 +2,19 @@
 
 *(Build name is **Arobi Whisper**. Public MIT repository. Package and stateful realm submitted on `onyx-1`. No private wallet or proprietary disclosures.)*
 
+
+## Mainnet deployment (gnoland-1)
+
+Deployed 2026-12-15 from the same source and deployer key as the `onyx-1` proof (`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`):
+
+| Path | Block | Tx |
+| --- | --- | --- |
+| `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3` | 2,295,316 | `m8LxVvHtBOYrvjQKKpGdNd1gXZEsnpXE1Wiz9FVmWME=` |
+| `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3` | 2,295,318 | `v9cGgYDoAoxN4haO3UIjZMhIDDg6YQToRM7XTvgwX1A=` |
+
+It imports the SDK's `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2`, deployed on mainnet at block
+2,295,206. Live at [gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3](https://gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3) once mainnet GPAS publishes it.
+
 ---
 
 ## Copy-Paste DoraHacks `Create a new Build` Fields
