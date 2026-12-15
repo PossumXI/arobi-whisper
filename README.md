@@ -1,3 +1,8 @@
+<p align="center">
+  <a href="https://aura-genesis.org/whisper"><img src="docs/brand/tile.png" alt="Arobi Whisper: element 1 Wh in Arobi's chart" width="144" height="144"></a>
+</p>
+<p align="center"><img src="docs/brand/stripe.png" alt="" width="420" height="5"></p>
+
 # Arobi Whisper
 
 **End-to-end encrypted DeFi messenger built on Gno.land — client-sealed `X25519 + ChaCha20-Poly1305` chat paired with GNOT tipping, HTLC/expiry DeFi escrows, programmable anti-spam inbox rules, and RFC 6962 cryptographic evidence proofs. Deployed to the Gno.land Onyx testnet (`onyx-1`).**

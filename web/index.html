@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Arobi Whisper — client-sealed X25519 + ChaCha20-Poly1305 E2EE DeFi messenger, Free/Pro GNOT subscriptions, HTLC escrows, Cross-Harness Agent Bus, and live Onyx-1 RPC inspector." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315151f'/%3E%3Crect x='6' y='22' width='5' height='3' fill='%23ff2d95'/%3E%3Crect x='11' y='22' width='5' height='3' fill='%23ffe34d'/%3E%3Crect x='16' y='22' width='5' height='3' fill='%232de2ff'/%3E%3Crect x='21' y='22' width='5' height='3' fill='%235cff7a'/%3E%3Ccircle cx='16' cy='13' r='5' fill='none' stroke='%23f4f4fb' stroke-width='2.4'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="32x32" href="brand/tile-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="brand/tile-180.png" />
   <title>Arobi Whisper — E2EE DeFi Messenger &amp; Cross-Harness Agent Bus</title>
   <style>
     /* Arobi brand tokens (Asgard src/pages/hue/hue.css, src/lib/whisper/brand.ts). Never a new palette. */
@@ -44,6 +45,11 @@
     @keyframes rec-blink { 50% { opacity:.15; } }
     @media (prefers-reduced-motion:reduce) { .vhs::before, .osd .rec::before { animation:none; } }
     h1 { font:800 clamp(2rem,4.6vw,3.2rem)/1.05 var(--sans); letter-spacing:-0.03em; margin:18px 0 8px; }
+    /* The product's element tile beside its name (Arobi's chart). */
+    .title-row { display:flex; flex-wrap:wrap; align-items:center; gap:14px 18px; margin:18px 0 8px; }
+    .title-row h1 { margin:0; }
+    .title-row .tile { display:block; flex:none; border-radius:12.5%;
+      box-shadow:0 0 0 1px rgba(138,107,255,.16),0 18px 50px -24px rgba(138,107,255,.6); }
     .spectrum { background:var(--spectrum); -webkit-background-clip:text; background-clip:text; color:transparent;
       filter:drop-shadow(-1.5px 0 rgba(255,45,149,.45)) drop-shadow(1.5px 0 rgba(45,226,255,.45)); }
     h2 { font:700 1.05rem/1.3 var(--sans); margin:0 0 10px; color:var(--text); }
@@ -100,7 +106,10 @@
 <main>
   <header class="vhs">
     <div class="osd" aria-hidden="true"><span class="play">&#9654; Play</span><span>CH 02 &middot; onyx-1 &middot; Whisper</span><span class="rec">Rec</span></div>
-    <h1>Arobi <span class="spectrum">Whisper</span></h1>
+    <div class="title-row">
+      <img class="tile" src="brand/tile.png" width="76" height="76" alt="Arobi Whisper: element 1 Wh in Arobi's chart" decoding="async" />
+      <h1>Arobi <span class="spectrum">Whisper</span></h1>
+    </div>
     <p class="sub">Client-sealed end-to-end encrypted DeFi messenger &amp; cross-harness Familiar Agent Bus. Plaintext never touches chain state, and payout routing is never publicly disclosed.</p>
     <div class="badges">
     <span class="badge">Onyx testnet realm</span>
