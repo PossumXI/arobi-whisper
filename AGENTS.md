@@ -33,3 +33,10 @@ Rules for the DoraHacks hackathon: [Gnome Tavern](https://dorahacks.io/hackathon
 - The Onyx proof table and its transaction hashes
 - Release tag `v1.0.0-gnome-tavern`
 - Hugging Face slugs, including `immaculate-agent-gno-benchmarks`
+
+## Mainnet type check
+
+gno.land mainnet (gnoland-1) runs gno v1.9.0 since 2026-12-15. Before any mainnet deploy, run
+`scripts/check-mainnet-gno.sh <namespace> <version> <assurance version>` with a build of that tag and
+`ASSURANCE_REPO` pointing at immaculate-sdk-agent-builder. It lints the packages exactly as the deploy stages them,
+together with the SDK packages they import. v1.9.0 reserves `cur` for the first parameter of a crossing function.
