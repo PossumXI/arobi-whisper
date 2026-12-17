@@ -3,21 +3,22 @@
 *(Build name is **Arobi Whisper**. Public MIT repository. Package and stateful realm submitted on `onyx-1`. No private wallet or proprietary disclosures.)*
 
 
-## Mainnet (gnoland-1): submitted, not enabled yet
+## Mainnet (gnoland-1): live
 
-Submitted 2026-12-15 from the same source and deployer key as the `onyx-1` proof (`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`):
+Both paths passed GPAS and are enabled on gnoland-1 (2026-12-17), from the same source and deployer key as the `onyx-1`
+proof (`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`). The enabled submissions:
 
-| Path | Block | Tx |
-| --- | --- | --- |
-| `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3` | 2,295,316 | `m8LxVvHtBOYrvjQKKpGdNd1gXZEsnpXE1Wiz9FVmWME=` |
-| `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3` | 2,295,318 | `v9cGgYDoAoxN4haO3UIjZMhIDDg6YQToRM7XTvgwX1A=` |
+| Path | Block | Tx | Open |
+| --- | --- | --- | --- |
+| `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3` | 2,295,316 | `m8LxVvHtBOYrvjQKKpGdNd1gXZEsnpXE1Wiz9FVmWME=` | [gnoweb](https://gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3) |
+| `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3` | 2,337,169 | `GCnSORS2eBa5rCdQIqTwd+ktVnGvm+NdfPSafIvtpHg=` | [gnoweb](https://gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/whisper/v3) |
 
-**These are not live yet.** Mainnet takes a storage deposit of 100 ugnot per stored byte when GPAS enables a package, and
-the deposit for these is not funded yet (the package needs about 1.4 GNOT, the realm about 7.1 GNOT). Until then gnoweb
-answers "Not Yet Enabled" for both paths, and https://gpas.gno.land/ shows their state. The realm imports the SDK's
-`gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2`, which is in the same position.
+The realm imports the SDK's `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2`, which has been live on
+mainnet since 2026-12-17, after the SDK's gno v1.9.0 fix. GPAS parked the realm's first submission (block 2,295,318) for
+its storage deposit, and the submission above superseded it. Before any mainnet deploy,
+`scripts/check-mainnet-gno.sh` lints these packages, and the SDK packages they import, with mainnet's gno.
 
-What is live and checkable today is the Onyx testnet deployment below, with every transaction of the end-to-end run in
+The Onyx testnet deployment below carries every transaction of the end-to-end run in
 [TESTNET_PROOF.md](TESTNET_PROOF.md).
 
 ---
